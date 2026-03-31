@@ -1,0 +1,223 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.gw{overflow-x:auto;padding:1rem 0 2rem;font-family:var(--font-sans,sans-serif)}
+.g{display:inline-block}
+.row{display:flex;align-items:center;border-bottom:0.5px solid var(--color-border-tertiary)}
+.lp{flex-shrink:0;display:flex;align-items:center;gap:4px;padding:0 6px 0 8px;overflow:hidden;height:100%;border-right:0.5px solid var(--color-border-tertiary)}
+.rp{flex:1;position:relative;height:100%}
+.tt{position:fixed;background:var(--color-background-primary);border:0.5px solid var(--color-border-primary);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--color-text-primary);line-height:1.75;pointer-events:none;z-index:9999;display:none;max-width:210px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;padding:10px 4px 0;font-size:11px;color:var(--color-text-secondary)}
+.legi{display:flex;align-items:center;gap:5px}
+</style>
+
+<div class="gw" id="gw"><div class="tt" id="tt"></div></div>
+
+<script>
+const DW=17,LW=274,RH=26,TD=45;
+const DK=matchMedia('(prefers-color-scheme:dark)').matches;
+const CLR=DK?['','#5DCAA5','#85B7EB','#AFA9EC','#F0997B','#EF9F27']:['','#1D9E75','#378ADD','#7F77DD','#D85A30','#BA7517'];
+const PBG=DK?['','rgba(93,202,165,0.1)','rgba(133,183,235,0.1)','rgba(175,169,236,0.1)','rgba(240,153,123,0.1)','rgba(239,159,39,0.1)']:['','rgba(29,158,117,0.06)','rgba(55,138,221,0.06)','rgba(127,119,221,0.06)','rgba(216,90,48,0.06)','rgba(186,117,23,0.06)'];
+const WE=new Set([5,6,12,13,19,20,26,27,33,34,40,41]);
+
+const ROWS=[
+  {t:'ph',p:1,n:'Fase 1 · Análisis y Preparación',s:0,e:5},
+  {t:'t',p:1,id:'1.1',n:'Identificación interlocutores',s:0,d:1,lab:1,res:'Dir. técnico / UMIVALE',pre:'–'},
+  {t:'t',p:1,id:'1.2',n:'Delimitación alcance',s:1,d:1,lab:1,res:'Dir. técnico',pre:'1.1'},
+  {t:'t',p:1,id:'1.3',n:'Repositorio documentación',s:2,d:.5,lab:1,res:'Dir. técnico / Ing.',pre:'1.1'},
+  {t:'t',p:1,id:'1.4',n:'Validación planificación',s:2,d:1,lab:1,res:'Dir. técnico / UMIVALE',pre:'1.2'},
+  {t:'t',p:1,id:'1.5',n:'Evaluación riesgos',s:3,d:1.5,lab:1,res:'Dir. técnico',pre:'1.2'},
+  {t:'m',p:1,id:'H1',n:'Aprobación proyecto',s:4,res:'UMIVALE',pre:'1.5'},
+  {t:'ph',p:2,n:'Fase 2 · Despliegue Panorama',s:4,e:16},
+  {t:'t',p:2,id:'2.1',n:'Recursos cloud',s:4,d:1,lab:1,res:'UMIVALE',pre:'H1'},
+  {t:'t',p:2,id:'2.2',n:'Instalación Panorama',s:7,d:1,lab:1,res:'Ing. Senior',pre:'2.1'},
+  {t:'t',p:2,id:'2.3',n:'Configuración básica',s:8,d:1,lab:1,res:'Ing. Senior',pre:'2.2'},
+  {t:'t',p:2,id:'2.4',n:'Integración PA-3200',s:9,d:1.5,lab:1,res:'Ing. Senior',pre:'2.3'},
+  {t:'t',p:2,id:'2.5',n:'Plantillas y políticas',s:10,d:1.5,lab:1,res:'Ing. Senior',pre:'2.3'},
+  {t:'t',p:2,id:'2.6',n:'Import configs',s:11,d:1,lab:1,res:'Ingeniero',pre:'2.4'},
+  {t:'t',p:2,id:'2.7',n:'Logging',s:14,d:.5,lab:1,res:'Ingeniero',pre:'2.3'},
+  {t:'t',p:2,id:'2.8',n:'Pruebas funcionales',s:14,d:1.5,lab:1,res:'Ingeniero',pre:'2.5, 2.6'},
+  {t:'m',p:2,id:'H2',n:'Panorama operativo',s:15,res:'UMIVALE',pre:'2.8'},
+  {t:'ph',p:3,n:'Fase 3 · Setup y Migración Técnica',s:15,e:33},
+  {t:'t',p:3,id:'3.1',n:'Upgrade PA-3220',s:15,d:1,lab:0,res:'Ing. Senior',pre:'H2'},
+  {t:'t',p:3,id:'3.2',n:'Init PA-1410',s:16,d:1,lab:1,res:'Ingeniero',pre:'3.1'},
+  {t:'t',p:3,id:'3.2.1',n:'Config base',s:17,d:1,lab:1,res:'Ingeniero',pre:'3.2',sub:1},
+  {t:'t',p:3,id:'3.2.2',n:'Integraciones AD',s:18,d:1,lab:1,res:'Ing. Senior',pre:'3.2.1',sub:1},
+  {t:'t',p:3,id:'3.3',n:'PRE setup',s:21,d:3,lab:1,res:'Equipo Técnico',pre:'3.2.2'},
+  {t:'t',p:3,id:'3.4',n:'APP setup',s:24,d:3,lab:1,res:'Equipo Técnico',pre:'3.2.2'},
+  {t:'t',p:3,id:'3.5',n:'DATA setup',s:29,d:3,lab:1,res:'Equipo Técnico',pre:'3.2.2'},
+  {t:'m',p:3,id:'H3',n:'Infraestructura preparada',s:32,res:'UMIVALE',pre:'3.3, 3.4, 3.5'},
+  {t:'ph',p:4,n:'Fase 4 · Ejecución y Soporte',s:32,e:36},
+  {t:'t',p:4,id:'4.1',n:'PRE producción',s:32,d:1,lab:0,res:'Ing. Senior',pre:'H3'},
+  {t:'t',p:4,id:'4.2',n:'APP producción',s:33,d:1,lab:0,res:'Ing. Senior',pre:'4.1'},
+  {t:'t',p:4,id:'4.3',n:'DATA producción',s:34,d:1,lab:0,res:'Ing. Senior',pre:'4.2'},
+  {t:'m',p:4,id:'H4',n:'Migración completa',s:35,res:'UMIVALE',pre:'4.3'},
+  {t:'ph',p:5,n:'Fase 5 · PAN-OS y Cierre',s:35,e:45},
+  {t:'t',p:5,id:'5.1',n:'Upgrade PAN-OS',s:35,d:2,lab:0,res:'Ing. Senior',pre:'H4'},
+  {t:'t',p:5,id:'5.2',n:'Documentación',s:37,d:2,lab:1,res:'Dir. técnico / Ing.',pre:'H4'},
+  {t:'t',p:5,id:'5.3',n:'Transferencia conocimiento',s:39,d:2,lab:1,res:'Ing. Senior',pre:'5.2'},
+  {t:'t',p:5,id:'5.4',n:'Cierre proyecto',s:43,d:1,lab:1,res:'Dir. técnico',pre:'5.3'},
+  {t:'m',p:5,id:'H5',n:'Proyecto cerrado',s:44,res:'UMIVALE',pre:'5.4'},
+];
+
+function fdate(s){return s<30?(s+1)+'/06/2026':(s-29)+'/07/2026';}
+
+function mkGrid(h){
+  let sv=`<svg xmlns="http://www.w3.org/2000/svg" width="${TD*DW}" height="${h}">`;
+  WE.forEach(d=>{sv+=`<rect x="${d*DW}" y="0" width="${DW}" height="${h}" fill="${DK?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.03)'}"/>`;});
+  for(let i=0;i<TD;i++) sv+=`<line x1="${i*DW}" y1="0" x2="${i*DW}" y2="${h}" stroke="${DK?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.07)'}" stroke-width="0.5"/>`;
+  sv+='</svg>';
+  return `url("data:image/svg+xml,${encodeURIComponent(sv)}")`;
+}
+const GB26=mkGrid(26),GB28=mkGrid(28);
+
+const gw=document.getElementById('gw');
+const tt=document.getElementById('tt');
+const g=document.createElement('div');
+g.className='g';
+g.style.minWidth=(LW+TD*DW)+'px';
+gw.appendChild(g);
+
+function hdrRow(h,items){
+  const row=document.createElement('div');
+  row.style.cssText=`display:flex;align-items:stretch;height:${h}px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-secondary)`;
+  items.forEach(it=>{
+    const el=document.createElement('div');
+    el.style.cssText=it.s;
+    el.textContent=it.t||'';
+    row.appendChild(el);
+  });
+  return row;
+}
+
+g.appendChild(hdrRow(22,[
+  {t:'',s:`width:${LW}px;flex-shrink:0;border-right:0.5px solid var(--color-border-secondary)`},
+  {t:'',s:`position:relative;width:${TD*DW}px;overflow:hidden`,...(()=>{
+    const div=document.createElement('div');
+    div.style.cssText=`position:relative;width:${TD*DW}px;height:22px`;
+    [{l:'Junio 2026',s:0,w:30},{l:'Julio 2026',s:30,w:15}].forEach(m=>{
+      const el=document.createElement('div');
+      el.style.cssText=`position:absolute;left:${m.s*DW}px;width:${m.w*DW}px;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-right:0.5px solid var(--color-border-secondary)`;
+      el.textContent=m.l;
+      div.appendChild(el);
+    });
+    return {_el:div};
+  })()}
+]));
+
+// Rebuild month row properly
+g.lastChild.remove();
+const mrow=document.createElement('div');
+mrow.style.cssText=`display:flex;align-items:stretch;height:22px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-secondary)`;
+const mlp=document.createElement('div');
+mlp.style.cssText=`width:${LW}px;flex-shrink:0;border-right:0.5px solid var(--color-border-secondary)`;
+mrow.appendChild(mlp);
+const mrp=document.createElement('div');
+mrp.style.cssText=`position:relative;width:${TD*DW}px;height:22px;flex-shrink:0`;
+[{l:'Junio 2026',s:0,w:30},{l:'Julio 2026',s:30,w:15}].forEach(m=>{
+  const el=document.createElement('div');
+  el.style.cssText=`position:absolute;left:${m.s*DW}px;width:${m.w*DW}px;height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-right:0.5px solid var(--color-border-secondary)`;
+  el.textContent=m.l; mrp.appendChild(el);
+});
+mrow.appendChild(mrp);
+g.appendChild(mrow);
+
+// Day header
+const drow=document.createElement('div');
+drow.style.cssText=`display:flex;align-items:stretch;height:18px;background:var(--color-background-secondary);border-bottom:1px solid var(--color-border-secondary)`;
+const dlp=document.createElement('div');
+dlp.style.cssText=`width:${LW}px;flex-shrink:0;border-right:0.5px solid var(--color-border-secondary);display:flex;align-items:center;padding-left:8px;font-size:10px;color:var(--color-text-secondary)`;
+dlp.textContent='ID · Tarea';
+drow.appendChild(dlp);
+const drp=document.createElement('div');
+drp.style.cssText=`position:relative;width:${TD*DW}px;height:18px;flex-shrink:0`;
+for(let d=0;d<TD;d++){
+  const isW=WE.has(d);
+  const el=document.createElement('div');
+  el.style.cssText=`position:absolute;left:${d*DW}px;width:${DW}px;height:100%;display:flex;align-items:center;justify-content:center;font-size:9px;color:${isW?'rgba(128,128,128,0.4)':'var(--color-text-secondary)'};border-right:0.5px solid var(--color-border-tertiary)`;
+  el.textContent=d<30?d+1:d-29;
+  drp.appendChild(el);
+}
+drow.appendChild(drp);
+g.appendChild(drow);
+
+function tipOn(e,r){
+  const isPh=r.t==='ph', isM=r.t==='m';
+  let html=`<div style="font-weight:500;margin-bottom:3px;color:${CLR[r.p]}">${isPh?r.n:(r.id+' · '+r.n)}</div>`;
+  if(!isPh) html+=`<div style="color:var(--color-text-secondary)">
+    📅 ${isM?'Fecha hito':'Inicio'}: ${fdate(r.s)}<br>
+    ${!isM?`⏱ Duración: ${r.d} día${r.d!==1?'s':''}<br>`:''}
+    👤 Recursos: ${r.res}<br>
+    ${!isM&&r.lab===0?'⚠ No laborable<br>':''}
+    ↩ Predecesor: ${r.pre||'–'}
+  </div>`;
+  tt.innerHTML=html;
+  tt.style.display='block';
+  tt.style.left=(e.clientX+14)+'px';
+  tt.style.top=(e.clientY-8)+'px';
+}
+
+ROWS.forEach(r=>{
+  const isPh=r.t==='ph', isM=r.t==='m';
+  const rh=isPh?28:RH;
+  const row=document.createElement('div');
+  row.style.cssText=`display:flex;align-items:center;height:${rh}px;border-bottom:0.5px solid var(--color-border-tertiary);${isPh?'background:'+PBG[r.p]:''}`;
+
+  const lp=document.createElement('div');
+  lp.style.cssText=`width:${LW}px;flex-shrink:0;display:flex;align-items:center;gap:4px;padding:0 6px 0 8px;overflow:hidden;height:100%;border-right:0.5px solid var(--color-border-tertiary)`;
+
+  if(isPh){
+    const n=document.createElement('div');
+    n.style.cssText=`font-size:11.5px;font-weight:500;color:${CLR[r.p]};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`;
+    n.textContent=r.n; lp.appendChild(n);
+  } else {
+    const id=document.createElement('div');
+    id.style.cssText=`font-size:9.5px;min-width:38px;flex-shrink:0;color:${isM?CLR[r.p]:'var(--color-text-tertiary)'}`;
+    id.textContent=r.id;
+    const n=document.createElement('div');
+    n.style.cssText=`font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${r.sub?'padding-left:10px;color:var(--color-text-secondary)':isM?'font-weight:500':'color:var(--color-text-primary)'}`;
+    n.textContent=(isM?'◆ ':'')+r.n;
+    lp.appendChild(id); lp.appendChild(n);
+  }
+  row.appendChild(lp);
+
+  const rp=document.createElement('div');
+  rp.style.cssText=`flex:1;position:relative;height:100%;background-image:${isPh?GB28:GB26};background-size:${TD*DW}px ${rh}px;background-repeat:no-repeat`;
+
+  if(r.t==='t'){
+    const bar=document.createElement('div');
+    const bh=r.sub?7:12;
+    bar.style.cssText=`position:absolute;left:${r.s*DW+1}px;width:${Math.max(r.d*DW-2,3)}px;height:${bh}px;top:50%;transform:translateY(-50%);border-radius:2px;background:${CLR[r.p]};opacity:${r.lab?0.88:0.5};cursor:pointer;${!r.lab?'background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.25) 0,rgba(255,255,255,0.25) 2px,transparent 2px,transparent 5px)':''}`;
+    bar.addEventListener('mouseenter',e=>tipOn(e,r));
+    bar.addEventListener('mousemove',e=>{tt.style.left=(e.clientX+14)+'px';tt.style.top=(e.clientY-8)+'px'});
+    bar.addEventListener('mouseleave',()=>tt.style.display='none');
+    rp.appendChild(bar);
+  } else if(isM){
+    const ms=document.createElement('div');
+    ms.style.cssText=`position:absolute;left:${r.s*DW+DW/2-5}px;top:50%;transform:translateY(-50%) rotate(45deg);width:10px;height:10px;background:${CLR[r.p]};cursor:pointer;border-radius:1px`;
+    ms.addEventListener('mouseenter',e=>tipOn(e,r));
+    ms.addEventListener('mousemove',e=>{tt.style.left=(e.clientX+14)+'px';tt.style.top=(e.clientY-8)+'px'});
+    ms.addEventListener('mouseleave',()=>tt.style.display='none');
+    rp.appendChild(ms);
+  } else {
+    const pb=document.createElement('div');
+    pb.style.cssText=`position:absolute;left:${r.s*DW}px;width:${(r.e-r.s)*DW}px;height:3px;bottom:3px;background:${CLR[r.p]};opacity:0.3;border-radius:2px`;
+    rp.appendChild(pb);
+  }
+
+  row.appendChild(rp);
+  g.appendChild(row);
+});
+
+// Legend
+const leg=document.createElement('div');
+leg.className='leg';
+[['F1 Análisis',1],['F2 Panorama',2],['F3 Migración',3],['F4 Ejecución',4],['F5 Cierre',5]].forEach(([l,p])=>{
+  const i=document.createElement('div');i.className='legi';
+  i.innerHTML=`<div style="width:12px;height:12px;border-radius:2px;background:${CLR[p]}"></div><span>${l}</span>`;
+  leg.appendChild(i);
+});
+const enl=document.createElement('div');enl.className='legi';
+enl.innerHTML=`<div style="width:14px;height:10px;border-radius:2px;background:rgba(128,128,128,0.45);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.3) 0,rgba(255,255,255,0.3) 2px,transparent 2px,transparent 5px)"></div><span>No laborable</span><div style="width:10px;height:10px;transform:rotate(45deg);background:rgba(128,128,128,0.55);border-radius:1px;margin-left:8px"></div><span>Hito</span>`;
+leg.appendChild(enl);
+gw.appendChild(leg);
+</script>
